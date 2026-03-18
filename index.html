@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOUNTAINZ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body { background: linear-gradient(rgba(15,23,42,0.9), rgba(15,23,42,0.95)), url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920') center/cover }
+.glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
+.neon { text-shadow: 0 0 25px #67e8f9; }
+canvas {
+  background: #0f172a;
+  border-radius: 16px;
+  max-width: 100%;
+  height: auto;
+  touch-action: none;
+}
+</style>
+</head>
+<body class="text-white">
+
+<div class="flex h-screen">
+  <div class="w-72 bg-black/95 p-6 flex flex-col border-r border-cyan-400/30">
+    <h1 class="text-4xl font-bold neon text-cyan-400 mb-10">MOUNTAINZ</h1>
+
+    <div class="space-y-2 flex-1">
+      <button onclick="showSection('home')" class="w-full text-left px-5 py-4 rounded-2xl hover:bg-white/10 flex items-center gap-3">
+        <i class="fas fa-home"></i> Home
+      </button>
+      <button onclick="showSection('games')" class="w-full text-left px-5 py-4 rounded-2xl hover:bg-white/10 flex items-center gap-3">
+        <i class="fas fa-gamepad"></i> Games
+      </button>
+      <button onclick="showSection('leaderboard')" class="w-full text-left px-5 py-4 rounded-2xl hover:bg-white/10 flex items-center gap-3">
+        <i class="fas fa-trophy"></i> Leaderboard
+      </button>
+    </div>
+
+    <div class="glass rounded-3xl p-6 my-6 text-center">
+      <div id="username-display" class="text-2xl font-semibold text-cyan-200">PeakExplorer</div>
+      <p class="text-yellow-400">XP: <span id="xp-display" class="font-bold">3178</span></p>
+    </div>
+
+    <button onclick="openProfile()" class="glass w-full py-4 rounded-2xl flex items-center justify-center gap-3 mb-4">
+      <i class="fas fa-user"></i> Profile
+    </button>
+
+    <button onclick="toggleMusic()" class="glass w-full py-4 rounded-2xl flex items-center justify-center gap-3 mb-4">
+      <i class="fas fa-music"></i> <span id="music-text">Enable Music</span>
+    </button>
+
+    <button onclick="showHowToPlay()" class="glass w-full py-4 rounded-2xl flex items-center justify-center gap-3 mb-6">
+      <i class="fas fa-question-circle"></i> How to Play
+    </button>
+
+    <a href="https://discord.gg/mountainz" target="_blank"
+       class="mt-auto bg-[#2563eb] hover:bg-[#1d4ed8] py-4 rounded-2xl text-center font-bold flex items-center justify-center gap-3 shadow-lg">
+      <svg aria-hidden="true" viewBox="0 0 245 240" class="w-6 h-6 fill-white">
+        <path d="M104.4 104.4c-5.7 0-10.2 5-10.2 11.1 0 6.1 4.6 11.1 10.2 11.1 5.7 0 10.2-5 10.2-11.1.1-6.1-4.5-11.1-10.2-11.1zm36.2 0c-5.7 0-10.2 5-10.2 11.1 0 6.1 4.6 11.1 10.2 11.1 5.7 0 10.2-5 10.2-11.1 0-6.1-4.6-11.1-10.2-11.1z"></path>
+        <path d="M189.5 20h-134C24.9 20 10 34.9 10 53.6v132.9c0 18.7 14.9 33.6 33.6 33.6h113.3l-5.3-18.5 12.8 11.9 12.1 11.2L235 220V53.6c0-18.7-14.9-33.6-33.5-33.6zm-38.6 135s-3.6-4.3-6.6-8.1c13.1-3.7 18.1-11.9 18.1-11.9-4.1 2.7-8 4.6-11.5 5.9-5 2.1-9.8 3.5-14.5 4.3-9.6 1.8-18.4 1.3-25.9-.1-5.7-1.1-10.6-2.6-14.7-4.3-2.3-.9-4.8-2-7.3-3.4-.3-.2-.6-.3-.9-.5-.2-.1-.3-.2-.5-.3-2.2-1.2-3.4-2.1-3.4-2.1s4.8 8 17.5 11.9c-3 3.8-6.7 8.3-6.7 8.3-22.1-.7-30.5-15.2-30.5-15.2 0-32.2 14.4-58.3 14.4-58.3 14.4-10.8 28.1-10.5 28.1-10.5l1 1.2c-18 5.2-26.3 13-26.3 13s2.2-1.2 5.9-2.9c10.7-4.7 19.2-5.9 22.7-6.2.6-.1 1.1-.2 1.7-.2 6.1-.8 13-1 20.2-.2 9.5 1.1 19.7 3.9 30.2 9.6 0 0-7.9-7.5-25-12.7l1.4-1.6s13.7-.3 28.1 10.5c0 0 14.4 26.1 14.4 58.3 0 0-8.5 14.5-30.6 15.2z"></path>
+      </svg>
+      JOIN DISCORD
+    </a>
+  </div>
+
+  <div class="flex-1 p-10 overflow-auto">
+    <div id="home-section">
+      <h1 class="text-5xl font-bold neon">Welcome back</h1>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12" id="home-grid"></div>
+    </div>
+
+    <div id="games-section" class="hidden">
+      <h2 class="text-4xl font-bold mb-8">All Games</h2>
+      <div class="grid grid-cols-2 gap-6" id="games-grid"></div>
+    </div>
+
+    <div id="leaderboard-section" class="hidden">
+      <h2 class="text-4xl font-bold mb-8">Leaderboard</h2>
+      <div id="leaderboard-list" class="space-y-4"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME MODAL -->
+<div id="modal" class="hidden fixed inset-0 bg-black/95 z-50 flex items-center justify-center">
+  <div class="bg-zinc-900 rounded-3xl w-full max-w-2xl">
+    <div class="px-8 py-5 border-b flex justify-between">
+      <h2 id="modal-title" class="text-3xl font-bold"></h2>
+      <button onclick="closeModal()" class="text-4xl text-gray-400">×</button>
+    </div>
+    <div id="game-area" class="p-8"></div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div id="how-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center">
+  <div class="glass rounded-3xl p-8 max-w-md w-full">
+    <h2 class="text-3xl font-bold mb-6">How To Play</h2>
+    <p>
+      Ridge Fly: Click/Space to fly | Mobile: Tap to fly<br>
+      Snake: Arrow Keys | Mobile: Swipe to move<br>
+      Peak Clicker: Tap/Click the button then Claim XP<br>
+      Ascent: Space to jump, Left/Right to move | Mobile: Tap to jump + tap sides to move
+    </p>
+    <button onclick="closeHowModal()" class="mt-8 w-full py-4 bg-cyan-400 text-black rounded-2xl font-bold">Got It</button>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profile-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center">
+  <div class="glass rounded-3xl p-8 max-w-md w-full">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-3xl font-bold">Profile</h2>
+      <button onclick="closeProfile()" class="text-4xl text-gray-200">×</button>
+    </div>
+    <label class="block text-sm text-cyan-200 mb-2">Username</label>
+    <input id="username-input" class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-white/10 outline-none" placeholder="Enter username" maxlength="18" />
+    <button onclick="saveProfile()" class="mt-6 w-full py-4 bg-cyan-400 text-black rounded-2xl font-bold">Save Username</button>
+  </div>
+</div>
+
+<script>
+// ============== FULLY CONFIGURED ==============
+const SUPABASE_URL = "https://givmcwwlgfroejnppikm.supabase.co"; 
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdpdm1jd3dsZ2Zyb2VqbnBwaWttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4MDEyNjEsImV4cCI6MjA4OTM3NzI2MX0.VJx65dJNdoBWoxVKF2H_W87hJQY3RqB7LTvy1mgYiKY";
+// =================================================
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ===== Audio =====
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let music = null;
+
+function ensureAudio() {
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+}
+
+function playSound(type) {
+  ensureAudio();
+  if (type === "gameover") {
+    const now = audioCtx.currentTime;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+    const osc = audioCtx.createOscillator();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.25);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.7);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.72);
+    return;
+  }
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain).connect(audioCtx.destination);
+  if (type === "jump") osc.frequency.value = 650;
+  if (type === "point") osc.frequency.value = 1100;
+  osc.start();
+  setTimeout(() => osc.stop(), 120);
+}
+
+function toggleMusic() {
+  ensureAudio();
+  if (!music) {
+    music = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3');
+    music.loop = true;
+  }
+  if (music.paused) {
+    music.play();
+    document.getElementById('music-text').textContent = "Music Playing";
+  } else {
+    music.pause();
+    document.getElementById('music-text').textContent = "Enable Music";
+  }
+}
+
+// ===== GLOBAL LEADERBOARD =====
+let currentUser = {
+  id: localStorage.getItem('mountainz_user_id') || crypto.randomUUID(),
+  username: "PeakExplorer",
+  xp: 3178,
+  gameScores: { ridgeFly: 0, snake: 0, ascent: 0, peakClicker: 0 }
+};
+
+async function updateGlobalLeaderboard() {
+  await supabase.from('leaderboard').upsert({
+    id: currentUser.id,
+    username: currentUser.username,
+    xp: currentUser.xp,
+    ridge_fly: currentUser.gameScores.ridgeFly,
+    snake: currentUser.gameScores.snake,
+    ascent: currentUser.gameScores.ascent,
+    peak_clicker: currentUser.gameScores.peakClicker
+  }, { onConflict: 'id' });
+
+  renderLeaderboard();
+}
+
+async function renderLeaderboard() {
+  const { data } = await supabase
+    .from('leaderboard')
+    .select('*')
+    .order('xp', { ascending: false })
+    .limit(50);
+
+  let html = '';
+  (data || []).forEach((p,i) => {
+    html += `<div class="glass rounded-2xl p-5 flex justify-between items-center">
+      <span class="font-medium">${i+1}. ${p.username}</span>
+      <span class="text-yellow-400 font-bold">${p.xp} XP</span>
+    </div>`;
+  });
+  document.getElementById('leaderboard-list').innerHTML = html || '<p class="text-white/50">No scores yet. Play some games!</p>';
+}
+
+function addXP(amount) {
+  const add = Math.max(0, parseInt(amount) || 0);
+  currentUser.xp += add;
+  document.getElementById('xp-display').textContent = currentUser.xp;
+  saveCurrentUser();
+  updateGlobalLeaderboard();
+}
+
+function awardGameResult(gameKey, score, xpEarned) {
+  addXP(xpEarned);
+  if ((score || 0) > (currentUser.gameScores[gameKey] || 0)) {
+    currentUser.gameScores[gameKey] = score;
+    saveCurrentUser();
+    updateGlobalLeaderboard();
+  }
+}
+
+function initData() {
+  const savedUser = localStorage.getItem('mountainz_current_user');
+  if (savedUser) currentUser = JSON.parse(savedUser);
+  localStorage.setItem('mountainz_user_id', currentUser.id);
+
+  document.getElementById('username-display').textContent = currentUser.username;
+  document.getElementById('xp-display').textContent = currentUser.xp;
+
+  updateGlobalLeaderboard();
+  setInterval(renderLeaderboard, 30000);
+}
+
+function saveCurrentUser() {
+  localStorage.setItem('mountainz_current_user', JSON.stringify(currentUser));
+}
+
+// ===== Profile =====
+function openProfile() {
+  document.getElementById('profile-modal').classList.remove('hidden');
+  document.getElementById('username-input').value = currentUser.username;
+}
+function closeProfile() {
+  document.getElementById('profile-modal').classList.add('hidden');
+}
+async function saveProfile() {
+  const newName = document.getElementById('username-input').value.trim().slice(0,18);
+  if (newName) {
+    currentUser.username = newName;
+    document.getElementById('username-display').textContent = newName;
+    saveCurrentUser();
+    await updateGlobalLeaderboard();
+  }
+  closeProfile();
+}
+
+// ===== Rest of the code =====
+function showSection(sec) {
+  document.querySelectorAll('#home-section,#games-section,#leaderboard-section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(sec + '-section').classList.remove('hidden');
+  if (sec === 'games') renderGames();
+  if (sec === 'leaderboard') renderLeaderboard();
+}
+
+function renderGames() {
+  const html = `
+    <div onclick="startGame('ridge')" class="glass rounded-3xl p-12 cursor-pointer text-center hover:scale-105">Ridge Fly</div>
+    <div onclick="startGame('snake')" class="glass rounded-3xl p-12 cursor-pointer text-center hover:scale-105">Snake</div>
+    <div onclick="startGame('clicker')" class="glass rounded-3xl p-12 cursor-pointer text-center hover:scale-105">Peak Clicker</div>
+    <div onclick="startGame('ascent')" class="glass rounded-3xl p-12 cursor-pointer text-center hover:scale-105">Ascent</div>`;
+  document.getElementById('games-grid').innerHTML = html;
+  document.getElementById('home-grid').innerHTML = html;
+}
+
+let gameCleanup = () => {};
+function startGame(game) {
+  ensureAudio();
+  gameCleanup();
+  gameCleanup = () => {};
+
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal-title').textContent = game === 'ridge' ? 'RIDGE FLY' : game.toUpperCase();
+  const area = document.getElementById('game-area');
+  area.innerHTML = '';
+
+  if (game === 'ridge') ridgeFly(area);
+  if (game === 'snake') snakeGame(area);
+  if (game === 'clicker') peakClicker(area);
+  if (game === 'ascent') ascentGame(area);
+}
+
+function closeModal() {
+  gameCleanup();
+  gameCleanup = () => {};
+  document.getElementById('modal').classList.add('hidden');
+}
+
+function showHowToPlay() { document.getElementById('how-modal').classList.remove('hidden'); }
+function closeHowModal() { document.getElementById('how-modal').classList.add('hidden'); }
+
+// ================ GAMES ================
+function ridgeFly(container) {
+  container.innerHTML = `<canvas id="ridge-canvas" width="420" height="520"></canvas>`;
+  const canvas = document.getElementById('ridge-canvas');
+  const ctx = canvas.getContext('2d');
+  let birdY = 200, vel = 0, score = 0, pipes = [], over = false;
+
+  const loop = () => {
+    if (over) return;
+    vel += 0.65; birdY += vel;
+    if (birdY > 480 || birdY < 0) return endGame(score);
+
+    pipes.forEach(p => {
+      p.x -= 3.5;
+      if (p.x < 110 && p.x > 60 && !p.passed) { p.passed = true; score++; playSound('point'); }
+    });
+
+    if (pipes.length === 0 || pipes[pipes.length-1].x < 180) pipes.push({x:420, top: Math.random()*160 + 90, passed: false});
+
+    ctx.fillStyle = '#1e40af'; ctx.fillRect(0,0,420,520);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(80, birdY, 35, 30);
+    ctx.fillStyle = '#166534';
+    pipes.forEach(p => {
+      ctx.fillRect(p.x, 0, 55, p.top);
+      ctx.fillRect(p.x, p.top+170, 55, 520);
+    });
+    ctx.fillStyle = 'white'; ctx.font = 'bold 48px Arial'; ctx.fillText(score, 170, 80);
+    requestAnimationFrame(loop);
+  };
+
+  function endGame(sc) {
+    over = true;
+    playSound('gameover');
+    setTimeout(() => {
+      closeModal();
+      const xpEarned = sc * 12;
+      awardGameResult('ridgeFly', sc, xpEarned);
+      alert(`Game Over!\nScore: ${sc}\nXP Earned: ${xpEarned}\nHigh Score: ${currentUser.gameScores.ridgeFly}`);
+    }, 250);
+  }
+
+  const flap = () => { if (!over) { vel = -13; playSound('jump'); }};
+  canvas.onclick = flap;
+  document.onkeydown = e => { if (e.code === "Space") flap(); };
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); flap(); }, { passive: false });
+
+  pipes.push({x:280, top:140, passed: false});
+  gameCleanup = () => { over = true; };
+  loop();
+}
+
+function snakeGame(container) {
+  container.innerHTML = `<canvas id="snake-canvas" width="440" height="440"></canvas>`;
+  const canvas = document.getElementById('snake-canvas');
+  const ctx = canvas.getContext('2d');
+  let snake = [{x:10,y:10}], dx=1, dy=0, score=0, over=false, food = {x:15,y:15};
+
+  const onKey = (e) => {
+    if (e.key === "ArrowLeft" && dx !== 1) { dx=-1; dy=0; }
+    if (e.key === "ArrowRight" && dx !== -1) { dx=1; dy=0; }
+    if (e.key === "ArrowUp" && dy !== 1) { dx=0; dy=-1; }
+    if (e.key === "ArrowDown" && dy !== -1) { dx=0; dy=1; }
+  };
+  document.addEventListener('keydown', onKey);
+
+  let touchStartX = 0, touchStartY = 0;
+  canvas.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }, { passive: false });
+  canvas.addEventListener('touchend', e => {
+    const diffX = e.changedTouches[0].clientX - touchStartX;
+    const diffY = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+      if (diffX > 20 && dx !== -1) { dx=1; dy=0; }
+      if (diffX < -20 && dx !== 1) { dx=-1; dy=0; }
+    } else {
+      if (diffY > 20 && dy !== -1) { dx=0; dy=1; }
+      if (diffY < -20 && dy !== 1) { dx=0; dy=-1; }
+    }
+  }, { passive: false });
+
+  const loop = setInterval(() => {
+    if (over) return;
+    const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+    if (head.x < 0 || head.x > 21 || head.y < 0 || head.y > 21 || snake.some(s => s.x === head.x && s.y === head.y)) {
+      over = true; endSnake(score); return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score += 10; playSound('point');
+      food = {x:Math.floor(Math.random()*20), y:Math.floor(Math.random()*20)};
+    } else snake.pop();
+
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,440,440);
+    ctx.fillStyle = '#22d3ee'; snake.forEach(s => ctx.fillRect(s.x*20, s.y*20, 19, 19));
+    ctx.fillStyle = '#eab308'; ctx.fillRect(food.x*20, food.y*20, 19, 19);
+    ctx.fillStyle = 'white'; ctx.font = 'bold 32px Arial'; ctx.fillText(score, 30, 60);
+  }, 100);
+
+  function endSnake(sc) {
+    clearInterval(loop);
+    playSound('gameover');
+    closeModal();
+    const xpEarned = sc * 5;
+    awardGameResult('snake', sc, xpEarned);
+    alert(`Snake Over!\nScore: ${sc}\nXP Earned: ${xpEarned}\nHigh Score: ${currentUser.gameScores.snake}`);
+  }
+
+  gameCleanup = () => { over = true; clearInterval(loop); document.removeEventListener('keydown', onKey); };
+}
+
+function peakClicker(container) {
+  container.innerHTML = `
+  <div class="text-center">
+    <h2 class="text-5xl font-bold mb-8 text-yellow-400">PEAK CLICKER</h2>
+    <button onclick="window.peakClicks = (window.peakClicks || 0) + 1; document.getElementById('click-count').innerText = window.peakClicks; playSound('point')"
+      class="glass w-full py-6 text-2xl rounded-2xl mb-6">Click Me!</button>
+    <p class="text-3xl">Clicks: <span id="click-count">0</span></p>
+    <button onclick="let c = window.peakClicks || 0; awardGameResult('peakClicker', c, c*12); alert('Claimed '+(c*12)+' XP'); closeModal(); window.peakClicks = 0;" 
+      class="glass w-full py-4 mt-8 bg-cyan-400 text-black rounded-2xl font-bold">Claim XP</button>
+  </div>`;
+}
+
+function ascentGame(container) {
+  container.innerHTML = `<canvas id="ascent-canvas" width="400" height="500"></canvas>`;
+  const canvas = document.getElementById('ascent-canvas');
+  const ctx = canvas.getContext('2d');
+  let x = 150, y = 350, vy = 0, score = 0, obs = [], over = false;
+
+  const loop = () => {
+    if (over) return;
+    vy += 0.8; y += vy; score++;
+    if (y > 460) y = 460;
+    if (Math.random() < 0.04) obs.push({x: Math.random()*280 + 60, y: -30});
+
+    obs.forEach((o,i) => {
+      o.y += 6;
+      if (Math.abs(o.x - x) < 35 && Math.abs(o.y - y) < 35) { over = true; endAscent(score); }
+      if (o.y > 520) obs.splice(i,1);
+    });
+
+    ctx.fillStyle = '#1e2937'; ctx.fillRect(0,0,400,500);
+    ctx.fillStyle = '#67e8f9'; ctx.fillRect(x, y, 45, 45);
+    ctx.fillStyle = '#f43f5e'; obs.forEach(o => ctx.fillRect(o.x, o.y, 45, 25));
+    ctx.fillStyle = 'white'; ctx.font = 'bold 32px Arial'; ctx.fillText(score, 30, 60);
+    requestAnimationFrame(loop);
+  };
+
+  function endAscent(sc) {
+    playSound('gameover');
+    closeModal();
+    const xpEarned = Math.floor(sc / 2);
+    awardGameResult('ascent', sc, xpEarned);
+    alert(`Ascent Over!\nScore: ${sc}\nXP Earned: ${xpEarned}\nHigh Score: ${currentUser.gameScores.ascent}`);
+  }
+
+  const onKey = (e) => {
+    if (e.code === "Space") { vy = -17; playSound('jump'); }
+    if (e.code === "ArrowLeft") x = Math.max(30, x-25);
+    if (e.code === "ArrowRight") x = Math.min(320, x+25);
+  };
+  document.addEventListener('keydown', onKey);
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const touchX = e.touches[0].clientX - canvas.getBoundingClientRect().left;
+    vy = -17; playSound('jump');
+    if (touchX < 200) x = Math.max(30, x-25);
+    else x = Math.min(320, x+25);
+  }, { passive: false });
+
+  gameCleanup = () => { over = true; document.removeEventListener('keydown', onKey); };
+  loop();
+}
+
+// Initialize
+initData();
+showSection('home');
+</script>
+</body>
+</html>
